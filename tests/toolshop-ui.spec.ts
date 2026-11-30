@@ -3,11 +3,41 @@ import { SortByPriceLowHigh } from '../pages/sortingByPriceLowHighPage';
 
 
 test.describe("Toolshop UI tests", () => {
-
     test('The homepage title is expected to be Practice Software Testing - Toolshop - v5.0', async ({ page }) => {
         await page.goto('https://practicesoftwaretesting.com/');
 
         await expect(page).toHaveTitle("Practice Software Testing - Toolshop - v5.0")
+    })
+
+    test('Guest checkout blocks empty or invalid required details', async ({ page }) => {
+        await page.goto('/product/01M8QB045ES2DHH8VRDHNPQGQQ');
+        await page.getByRole('button', { name: 'Add to cart' }).click();
+        await page.getByRole('link', { name: /cart/i }).click();
+        await page.getByRole('button', { name: 'Proceed to checkout' }).click();
+        await page.getByRole('tab', { name: 'Continue as Guest' }).click();
+
+        const email = page.getByRole('textbox', { name: 'Email address *' });
+        const firstName = page.getByRole('textbox', { name: 'First name *' });
+        const lastName = page.getByRole('textbox', { name: 'Last name *' });
+        const continueAsGuest = page.getByRole('button', { name: 'Continue as Guest' });
+        const guestHeading = page.getByRole('heading', { name: 'Continue as Guest' });
+
+        await continueAsGuest.click();
+
+        await expect(page.getByText('Email is required')).toBeVisible();
+        await expect(page.getByText('First name is required')).toBeVisible();
+        await expect(page.getByText('Last name is required')).toBeVisible();
+        await expect(guestHeading).toBeVisible();
+
+        await email.fill('not-an-email');
+        await firstName.fill('QA');
+        await lastName.fill('Tester');
+        await continueAsGuest.click();
+
+        await expect(email).toHaveAttribute('aria-invalid', 'true');
+        await expect(page.getByText('First name is required')).toHaveCount(0);
+        await expect(page.getByText('Last name is required')).toHaveCount(0);
+        await expect(guestHeading).toBeVisible();
     })
 
     test('Invalid login is rejected and shows the message "Invalid email or password', async ({ page }) => {
