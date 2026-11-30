@@ -1,12 +1,15 @@
 import { test, expect } from "@playwright/test"
 
-test('Should get products', async ({ request }) => {
-    const productsResponse = await request.get('https://api.practicesoftwaretesting.com/products')
+test('GET /products returns products with a name and a price', async ({ request }) => {
+    const response = await request.get('https://api.practicesoftwaretesting.com/products')
+    expect(response.status()).toBe(200)
 
-     expect(productsResponse.ok()).toBeTruthy();
-     expect(productsResponse.status()).toBe(200)
+    const body = await response.json()
+    expect(body.data.length).toBeGreaterThan(0)
 
-     const body = await productsResponse.json();
-    expect(body.data[0]).toHaveProperty('name')
+    for (const product of body.data) {
+        expect(product.name).toBeTruthy()
+        expect(product.price).toBeGreaterThan(0)
+    }
 
 })
