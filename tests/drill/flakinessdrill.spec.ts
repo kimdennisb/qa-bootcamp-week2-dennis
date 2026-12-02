@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 test("It should open a file and click save", async ({ page }) => {
 
     //conver the local path to file url
-    const localPath: string = __dirname + '/drill/index.html';
+    const localPath: string = __dirname + '/index.html';
     const fileURL: URL = pathToFileURL(localPath);
 
     //open the file
@@ -14,11 +14,5 @@ test("It should open a file and click save", async ({ page }) => {
 
     //retrying assertion
     await expect(page.getByRole('paragraph')).toHaveText('Saved')
-
-    //read the message
-    const text = await page.getByRole("paragraph").textContent();
-
-    //assert
-    expect(text).toBe("Saved")
 
 })
