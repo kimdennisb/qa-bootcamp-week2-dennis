@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { SearchByName } from '../pages/searchByNamePage';
+const API_URL = process.env.TOOLSHOP_API_URL ?? 'https://api.practicesoftwaretesting.com';
+
 
 test.describe("Search product item by name and cart work flow tests - UI and API tests", () => {
 
@@ -27,7 +29,7 @@ test.describe("Search product item by name and cart work flow tests - UI and API
 
     test('C4 Add to a cart', async ({ request }) => {
 
-        const cart = await request.post('https://api.practicesoftwaretesting.com/carts')
+        const cart = await request.post(`${API_URL}/carts`)
 
         //check that the cart is created and 201 created response returned
         expect(cart.ok()).toBeTruthy()
@@ -42,7 +44,7 @@ test.describe("Search product item by name and cart work flow tests - UI and API
         createdCartID = cartID
 
         //Get the products and use one product to add to the cart
-        const products = await request.get('https://api.practicesoftwaretesting.com/products')
+        const products = await request.get(`${API_URL}/products`)
 
         expect(products.ok()).toBeTruthy();
         expect(products.status()).toBe(200)
@@ -52,7 +54,7 @@ test.describe("Search product item by name and cart work flow tests - UI and API
         const productID = productsReponse.data[0].id
 
 
-        const addProductToCart = await request.post(`https://api.practicesoftwaretesting.com/carts/${cartID}`, {
+        const addProductToCart = await request.post(`${API_URL}/carts/${cartID}`, {
             data: {
                 product_id: productID,
                 quantity: 10
@@ -62,7 +64,7 @@ test.describe("Search product item by name and cart work flow tests - UI and API
         expect(addProductToCart.status()).toBe(200)
         expect(await addProductToCart.json()).toEqual({ result: 'item added or updated' });
 
-        const getCart = await request.get(`https://api.practicesoftwaretesting.com/carts/${cartID}`)
+        const getCart = await request.get(`${API_URL}/carts/${cartID}`)
         expect(getCart.status()).toBe(200)
 
         const getCartBody = await getCart.json()
@@ -73,11 +75,23 @@ test.describe("Search product item by name and cart work flow tests - UI and API
 
     })
 
-    //cleanup - delete the cart
-    test.afterEach("C5 Unknown cart", async ({ request }) => {
-        if (createdCartID == null) return
-        const deleteCart = await request.delete(`https://api.practicesoftwaretesting.com/carts/${createdCartID}`)
-        expect(deleteCart.status()).toBe(204);
+    test('C5 Deleted cart returns 404', async ({ request }) => {
+        const cart = await request.post(`${API_URL}/carts`)
+        expect(cart.status()).toBe(201)
+        const cartID = (await cart.json()).id
 
+        const deleteCart = await request.delete(`${API_URL}/carts/${cartID}`)
+        expect(deleteCart.status()).toBe(204)
+
+        const getCart = await request.get(`${API_URL}/carts/${cartID}`)
+        expect(getCart.status()).toBe(404)
+    })
+
+    //cleanup - delete the cart C4 created
+    test.afterEach('cleanup', async ({ request }) => {
+        if (createdCartID === null) return
+        const deleteCart = await request.delete(`${API_URL}/carts/${createdCartID}`)
+        createdCartID = null
+        expect(deleteCart.status()).toBe(204);
     })
 })
