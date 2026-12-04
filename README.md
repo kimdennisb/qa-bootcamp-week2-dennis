@@ -12,7 +12,7 @@ Clone the repo and open the folder in a terminal:
 ```bash
 git clone https://github.com/kimdennisb/qa-bootcamp-week2-dennis.git
 cd qa-bootcamp-week2-dennis
-git checkout week2-day9
+git checkout week2-day10
 ```
 
 ## Setup and run
@@ -52,3 +52,17 @@ If a test fails, for example in the toolshop-ui.spec.ts, run it with a trace and
 npx playwright test toolshop-ui --trace on
 npx playwright show-trace test-results/<test-folder>/trace.zip
 ```
+
+
+## Run the capstone
+
+Run my two capstone cases (C1 search and C4 cart, plus C5):
+
+```bash
+npx playwright test tests/searchbyname-cartflow.spec.ts
+```
+
+Run the flakiness drill 20 times to show it is stable:
+
+```bash
+npx playwright test tests/drill --repeat-each=20
