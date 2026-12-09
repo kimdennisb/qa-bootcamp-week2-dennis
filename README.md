@@ -49,6 +49,30 @@ npx playwright test
 If a test fails, for example in the toolshop-ui.spec.ts, run it with a trace and open it in the trace viewer:
 
 ```bash
-npx playwright test toolshop-ui --trace on
+npx playwright test toolshop-ui --trace 
 npx playwright show-trace test-results/<test-folder>/trace.zip
+```
+
+## Day 6: profile validator
+
+**File:** `src/ts-basics/profile-validator.ts`
+
+A `Profile` type with optional settings, three example users, and a function `isNotified` that says whether a user has notifications turned on.
+
+| User | Data | `isNotified` |
+| --- | --- | --- |
+| agent | `settings: { notifications: true }` | `true` |
+| supervisor | no `settings` | `false` |
+| admin | `settings: {}` | `false` |
+
+**How it handles missing data**
+
+- `settings?` and `notifications?` are both optional, so a user can have no settings, or settings with nothing in them.
+- `user.settings?.notifications` uses optional chaining, so it doesn't crash when `settings` is missing.
+- `?? false` falls back to `false` only when the value is `null` or `undefined`. A real `false` stays `false`.
+
+**How to run**
+
+```bash
+npx tsx src/ts-basics/profile-validator.ts
 ```

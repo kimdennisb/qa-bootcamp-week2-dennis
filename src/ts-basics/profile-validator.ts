@@ -2,7 +2,7 @@ type Profile = {
     id: number,
     username: string,
     settings?: {
-        notifications: boolean
+        notifications?: boolean
     }
 }
 
@@ -26,7 +26,9 @@ let admin: Profile = {
 }
 
 function isNotified(user: Profile): boolean {
-    return user.settings?.notifications != undefined ? user.settings.notifications : false
+    return user.settings?.notifications ?? false
 }
 
+console.log(isNotified(agent))
+console.log(isNotified(supervisor))
 console.log(isNotified(admin))
